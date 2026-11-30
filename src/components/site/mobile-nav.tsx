@@ -40,7 +40,7 @@ export function MobileNav() {
             href={href ?? "/"}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "relative flex h-12 items-center gap-3 px-5 text-[15px] font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset",
+              "relative mr-3 flex h-12 items-center gap-3 rounded-r-2xl px-5 text-[15px] font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset",
               active ? "bg-primary/5 text-link" : "text-muted-foreground hover:text-heading",
             )}
           >
@@ -56,14 +56,14 @@ export function MobileNav() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" aria-label="Open menu" className="-ml-2 size-11 text-heading md:hidden">
+        <Button variant="ghost" aria-label="Open menu" className="-ml-2 size-11 rounded-xl text-heading md:hidden">
           <Menu className="size-6" aria-hidden />
         </Button>
       </SheetTrigger>
       <SheetContent
         side="left"
         showCloseButton={false}
-        className="gap-0 pb-[env(safe-area-inset-bottom)] data-[side=left]:w-[280px] data-[side=left]:max-w-[85vw] data-[side=left]:sm:max-w-[85vw]"
+        className="gap-0 rounded-r-3xl pb-[env(safe-area-inset-bottom)] data-[side=left]:w-[280px] data-[side=left]:max-w-[85vw] data-[side=left]:sm:max-w-[85vw]"
       >
         <div className="flex h-14 shrink-0 items-center justify-between border-b pr-2 pl-5">
           <SheetTitle className="text-base">
@@ -73,7 +73,7 @@ export function MobileNav() {
           </SheetTitle>
           <SheetDescription className="sr-only">Site navigation</SheetDescription>
           <SheetClose asChild>
-            <Button variant="ghost" aria-label="Close menu" className="size-11 text-muted-foreground">
+            <Button variant="ghost" aria-label="Close menu" className="size-11 rounded-xl text-muted-foreground">
               <X className="size-5" aria-hidden />
             </Button>
           </SheetClose>

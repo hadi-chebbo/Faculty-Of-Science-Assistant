@@ -78,7 +78,7 @@ export function SignUpForm() {
           disabled={pending}
           aria-invalid={fields.name ? true : undefined}
           aria-describedby={fields.name ? "name-error" : undefined}
-          className="h-11"
+          className="h-12 rounded-xl"
         />
         {fields.name && <FieldError id="name-error">{fields.name}</FieldError>}
       </div>
@@ -96,7 +96,7 @@ export function SignUpForm() {
           disabled={pending}
           aria-invalid={fields.email ? true : undefined}
           aria-describedby={fields.email ? "email-error" : undefined}
-          className="h-11"
+          className="h-12 rounded-xl"
         />
         {fields.email && <FieldError id="email-error">{fields.email}</FieldError>}
       </div>
@@ -114,7 +114,7 @@ export function SignUpForm() {
             disabled={pending}
             aria-invalid={fields.password ? true : undefined}
             aria-describedby={fields.password ? "password-hint password-error" : "password-hint"}
-            className="h-11 pr-12"
+            className="h-12 rounded-xl pr-12"
           />
           <Button
             type="button"
@@ -123,7 +123,7 @@ export function SignUpForm() {
             onClick={() => setShowPassword((shown) => !shown)}
             aria-label={showPassword ? "Hide password" : "Show password"}
             aria-pressed={showPassword}
-            className="absolute top-0 right-0 size-11 text-muted-foreground"
+            className="absolute top-0 right-0 size-12 rounded-xl text-muted-foreground"
           >
             {showPassword ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
           </Button>
@@ -133,7 +133,7 @@ export function SignUpForm() {
         </p>
         {fields.password && <FieldError id="password-error">{fields.password}</FieldError>}
       </div>
-      <Button type="submit" disabled={pending || !hydrated} className="h-11 w-full text-base">
+      <Button type="submit" disabled={pending || !hydrated} className="h-12 w-full rounded-xl text-base">
         {pending && <Loader2 className="animate-spin" aria-hidden />}
         {pending ? "Creating account…" : "Create account"}
       </Button>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
+import { AuthSwitchRow } from "@/components/auth/auth-switch-row";
 import { SignInFields } from "@/components/auth/sign-in-fields";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -17,6 +18,7 @@ export function SignInDialogHost() {
       {request && text && (
         <DialogContent
           showCloseButton={false}
+          className="rounded-3xl p-6 sm:p-8"
           onCloseAutoFocus={(event) => {
             // The tapped control, also after a successful sign-in (it may have re-rendered).
             const target = request.returnFocus;
@@ -32,8 +34,7 @@ export function SignInDialogHost() {
           </DialogHeader>
           <SignInFields idPrefix="dialog-" submitLabel={text.submit} onSuccess={() => signInDialog.finish(true)} />
           <div className="flex flex-col gap-2 text-sm">
-            <p>
-              New here?{" "}
+            <AuthSwitchRow question="New here?">
               <Link
                 href="/sign-up"
                 onClick={() => signInDialog.finish(false)}
@@ -41,8 +42,8 @@ export function SignInDialogHost() {
               >
                 Create an account
               </Link>
-            </p>
-            <Button type="button" variant="outline" className="h-11" onClick={() => signInDialog.finish(false)}>
+            </AuthSwitchRow>
+            <Button type="button" variant="outline" className="h-11 rounded-xl" onClick={() => signInDialog.finish(false)}>
               Not now
             </Button>
           </div>
