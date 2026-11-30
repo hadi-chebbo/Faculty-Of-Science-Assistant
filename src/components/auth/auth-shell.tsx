@@ -1,3 +1,6 @@
+import { YEAR_STYLES } from "@/lib/design-language";
+import { YEARS } from "@/lib/years";
+import { cn } from "@/lib/utils";
 import { BrandLink } from "@/components/site/brand-link";
 import { DISCLAIMER } from "@/components/site/site-footer";
 import { ThemeToggle } from "@/components/site/theme-toggle";
@@ -12,15 +15,13 @@ export function AuthShell({ panel, children }: { panel: React.ReactNode; childre
         data-testid="auth-panel"
         className="relative hidden flex-col justify-center overflow-hidden bg-brand-panel p-12 text-brand-panel-foreground md:flex lg:p-16"
       >
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-24 -right-24 size-80 rounded-full bg-brand-panel-foreground/10"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-16 -left-16 size-56 rounded-full bg-brand-panel-foreground/5"
-        />
         <div className="relative max-w-sm">{panel}</div>
+        {/* The four year colours as short bars, from the one shared source. */}
+        <div aria-hidden className="absolute bottom-10 left-12 flex gap-1.5 lg:left-16">
+          {YEARS.map((year) => (
+            <span key={year} className={cn("h-1.5 w-7 rounded-full", YEAR_STYLES[year].solid)} />
+          ))}
+        </div>
       </aside>
       <div className="flex flex-1 flex-col bg-card">
         <header className="flex h-14 items-center justify-between px-5 sm:px-8 md:justify-end md:px-10">

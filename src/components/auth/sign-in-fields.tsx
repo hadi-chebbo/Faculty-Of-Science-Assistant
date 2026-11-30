@@ -127,7 +127,7 @@ export function SignInFields({
         <Alert>
           <AlertDescription className="space-y-3 text-foreground">
             <p>Confirm your email first. We sent a link to {maskEmail(unconfirmed)}.</p>
-            <Button type="button" variant="outline" onClick={sendNewLink} disabled={resend.pending} className="h-11">
+            <Button type="button" variant="outline" onClick={sendNewLink} disabled={resend.pending} className="h-11 rounded-xl">
               {resend.pending && <Loader2 className="animate-spin" aria-hidden />}
               Send a new link
             </Button>
@@ -149,7 +149,7 @@ export function SignInFields({
           required
           maxLength={254}
           disabled={pending}
-          className="h-11"
+          className="h-12 rounded-xl"
         />
       </div>
       <div className="space-y-2">
@@ -167,7 +167,7 @@ export function SignInFields({
             onKeyDown={trackCapsLock}
             onKeyUp={trackCapsLock}
             onBlur={() => setCapsLock(false)}
-            className="h-11 pr-12"
+            className="h-12 rounded-xl pr-12"
           />
           <Button
             type="button"
@@ -176,7 +176,7 @@ export function SignInFields({
             onClick={() => setShowPassword((shown) => !shown)}
             aria-label={showPassword ? "Hide password" : "Show password"}
             aria-pressed={showPassword}
-            className="absolute top-0 right-0 size-11 text-muted-foreground"
+            className="absolute top-0 right-0 size-12 rounded-xl text-muted-foreground"
           >
             {showPassword ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
           </Button>
@@ -186,7 +186,7 @@ export function SignInFields({
           {capsLock ? "Caps Lock is on." : null}
         </p>
       </div>
-      <Button type="submit" disabled={pending || !hydrated} className="h-11 w-full text-base">
+      <Button type="submit" disabled={pending || !hydrated} className="h-12 w-full rounded-xl text-base">
         {pending && <Loader2 className="animate-spin" aria-hidden />}
         {pending ? "Signing in…" : submitLabel}
       </Button>

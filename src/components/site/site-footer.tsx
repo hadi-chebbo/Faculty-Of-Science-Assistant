@@ -4,8 +4,8 @@ export const DISCLAIMER = "Independent student project. Not an official Lebanese
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t">
-      <div className="page-container flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-6 text-sm text-muted-foreground">
+    <footer className="mt-auto border-t bg-card">
+      <div className="page-container flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-6 text-sm text-muted-foreground md:py-8">
         <span>{DISCLAIMER}</span>
         <Link
           href="/privacy"

@@ -67,7 +67,7 @@ export function ConfirmEmail() {
     return (
       <>
         <PageTitle description="You're signed in. Your account is ready.">Email confirmed</PageTitle>
-        <Button asChild className="h-11 w-full text-base">
+        <Button asChild className="h-12 w-full rounded-xl text-base">
           <Link href="/">Start browsing</Link>
         </Button>
       </>
@@ -79,7 +79,7 @@ export function ConfirmEmail() {
     return (
       <>
         <PageTitle description="Your account is ready. Sign in to continue.">Email confirmed</PageTitle>
-        <Button asChild className="h-11 w-full text-base">
+        <Button asChild className="h-12 w-full rounded-xl text-base">
           <Link href="/sign-in">Sign in</Link>
         </Button>
       </>
@@ -96,7 +96,7 @@ export function ConfirmEmail() {
             Could not reach the server. Check your connection and try again.
           </AlertDescription>
         </Alert>
-        <Button onClick={() => void confirm()} className="h-11 w-full text-base">
+        <Button onClick={() => void confirm()} className="h-12 w-full rounded-xl text-base">
           Try again
         </Button>
       </>

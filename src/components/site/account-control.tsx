@@ -74,7 +74,7 @@ export function AccountControl() {
 
   if (account === null) {
     return (
-      <Button asChild variant="outline" className="h-11 md:h-9">
+      <Button asChild variant="outline" className="h-11 rounded-xl md:h-9">
         <Link href="/sign-in">Sign in</Link>
       </Button>
     );
@@ -94,17 +94,17 @@ export function AccountControl() {
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-48">
+      <DropdownMenuContent align="end" className="min-w-48 rounded-2xl p-1.5">
         <DropdownMenuLabel className="truncate font-medium text-heading">{name}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {account.role === "admin" && (
-          <DropdownMenuItem asChild className="min-h-11 md:min-h-8">
+          <DropdownMenuItem asChild className="min-h-11 rounded-xl md:min-h-8">
             <Link href="/admin">
               <Shield aria-hidden /> Admin
             </Link>
           </DropdownMenuItem>
         )}
-        <DropdownMenuItem className="min-h-11 md:min-h-8" onSelect={() => void signOut()}>
+        <DropdownMenuItem className="min-h-11 rounded-xl md:min-h-8" onSelect={() => void signOut()}>
           <LogOut aria-hidden /> Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>
