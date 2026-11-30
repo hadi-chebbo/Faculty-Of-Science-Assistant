@@ -761,6 +761,9 @@ mock exam generation, personalization.
 - 404 page (`NotFoundContent`): "Page not found" with three buttons, "Back to home", "Browse courses" (`/#years`)
   and "Search" (`/search`). The footer says: "Independent student project. Not an official Lebanese
   University website."
+- Privacy page (`/privacy`; static, public, indexable, never reads the session; spec #224): says in plain words what
+  analytics collects and what it never does; keep it in step with what is really sent. The site footer links to it
+  ("Privacy", 44px) next to the independent-project statement.
 
 ## Engineering rules
 
