@@ -106,11 +106,16 @@ describe("scrubAnalyticsEvent: secrets and search words", () => {
     expect(JSON.stringify(result)).not.toMatch(/final|secret|graphs/);
   });
 
-  it("keeps only where an outside referrer is, never its query (a Google search carries the words)", () => {
+  it("keeps only the host of an outside referrer, never its path or query (a Google search carries the words)", () => {
     const result = scrubAnalyticsEvent(
       pageview({ $referrer: "https://www.google.com/search?q=lu+graphs&hl=en#x", $initial_referrer: "https://l.wl.co/l?u=abc" }),
     );
-    expect(result?.properties).toMatchObject({ $referrer: "https://www.google.com/search", $initial_referrer: "https://l.wl.co/l" });
+    expect(result?.properties).toMatchObject({ $referrer: "https://www.google.com/", $initial_referrer: "https://l.wl.co/" });
+  });
+
+  it("removes the session-entry keyword forms too", () => {
+    const result = scrubAnalyticsEvent(pageview({ $session_entry_utm_term: "graphs", $session_entry_ph_keyword: "graphs" }));
+    expect(JSON.stringify(result)).not.toContain("graphs");
   });
 
   it("removes search-engine keywords", () => {

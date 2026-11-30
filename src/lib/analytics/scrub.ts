@@ -26,7 +26,7 @@ const URL_KEY = /(url|referrer|pathname|href)$/i;
 const REFERRER_KEY = /referrer$/i;
 
 // Keyword properties the SDK takes from a search engine's referrer or an ad link.
-const KEYWORD_KEYS = new Set(["ph_keyword", "$initial_ph_keyword", "utm_term", "$initial_utm_term"]);
+const KEYWORD_KEY = /(ph_keyword|utm_term)$/i;
 // Never let who someone is through, whatever sets it.
 const PERSONAL_KEYS = new Set(["email", "$email", "name", "$name", "username", "$username", "user_email", "$user_email"]);
 
@@ -43,8 +43,8 @@ function cleanUrl(key: string, value: string, siteOrigin: string | null): string
   if (REFERRER_KEY.test(key)) {
     const origin = originOf(value);
     if (origin && origin !== siteOrigin) {
-      // Another site: only where it is (no query, no hash) is needed, and its query may hold words.
-      return value.split(/[?#]/)[0];
+      // Another site: only its host is needed; its path and query may hold words.
+      return origin === "null" ? null : `${origin}/`;
     }
   }
   // An admin page is never given away as where a student came from (referrer, earlier page, session entry).
@@ -55,7 +55,7 @@ function cleanUrl(key: string, value: string, siteOrigin: string | null): string
 function cleanBag(bag: Record<string, unknown>, siteOrigin: string | null, depth = 0): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(bag)) {
-    if (PERSONAL_KEYS.has(key) || KEYWORD_KEYS.has(key)) continue;
+    if (PERSONAL_KEYS.has(key) || KEYWORD_KEY.test(key)) continue;
     if (typeof value === "string" && URL_KEY.test(key)) {
       const cleaned = cleanUrl(key, value, siteOrigin);
       if (cleaned !== null) out[key] = cleaned;

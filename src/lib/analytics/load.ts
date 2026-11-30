@@ -1,9 +1,11 @@
-import { askMe, peekMe, renew } from "@/lib/auth/client-session";
+import { askMe, forgetMe, peekMe, renew } from "@/lib/auth/client-session";
 import { SESSION_CHANGED_EVENT } from "@/lib/auth/session-events";
+import { hasSignedInHint } from "@/lib/auth/signed-in-hint";
 import { createAnalytics, type SdkLoader } from "./client";
 import { isAdminPath } from "./paths";
 import { browserEventQueue } from "./queue";
 import { findVerdict } from "./session";
+import { watchSession } from "./session-watch";
 
 // Entry of the lazily loaded part of analytics (imported dynamically once the page is idle): wires
 // the client to the real browser, the real SDK and the session. Nothing here may be imported
@@ -32,10 +34,25 @@ export function startAnalytics(key: string, onSdkStarted?: () => void): void {
     // same moment as the header's, is shared with it.
     ask: () =>
       findVerdict({ peek: peekMe, ask: askMe, renew, onAdminPage: () => isAdminPath(window.location.pathname) }),
-    onSessionChange: (callback) => {
-      window.addEventListener(SESSION_CHANGED_EVENT, callback);
-      return () => window.removeEventListener(SESSION_CHANGED_EVENT, callback);
-    },
+    onSessionChange: (callback) =>
+      watchSession(
+        {
+          hint: () => hasSignedInHint(document.cookie),
+          onSessionEvent: (notify) => {
+            window.addEventListener(SESSION_CHANGED_EVENT, notify);
+            return () => window.removeEventListener(SESSION_CHANGED_EVENT, notify);
+          },
+          onVisible: (notify) => {
+            const listener = () => {
+              if (document.visibilityState === "visible") notify();
+            };
+            document.addEventListener("visibilitychange", listener);
+            return () => document.removeEventListener("visibilitychange", listener);
+          },
+          forget: forgetMe,
+        },
+        callback,
+      ),
     onSdkStarted,
   }).start();
 }
