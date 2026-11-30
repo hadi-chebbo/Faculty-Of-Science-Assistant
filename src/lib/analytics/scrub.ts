@@ -46,9 +46,9 @@ function cleanUrl(key: string, value: string, siteOrigin: string | null): string
       // Another site: only where it is (no query, no hash) is needed, and its query may hold words.
       return value.split(/[?#]/)[0];
     }
-    // Same site: an admin page is never given away as where a student came from.
-    if (isAdminPath(pathOf(value))) return null;
   }
+  // An admin page is never given away as where a student came from (referrer, earlier page, session entry).
+  if (isAdminPath(pathOf(value))) return null;
   return scrubUrlParams(value, STRIPPED_PARAMS, true);
 }
 

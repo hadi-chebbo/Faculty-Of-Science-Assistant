@@ -24,6 +24,19 @@ describe("scrubAnalyticsEvent: admin", () => {
     }
   });
 
+  it("drops an admin address that cannot be decoded", () => {
+    expect(scrubAnalyticsEvent(pageview({ $current_url: `${SITE}/admin/%zz`, $pathname: "/admin/%zz" }))).toBeNull();
+  });
+
+  it("removes an admin page from the earlier-page properties too", () => {
+    const result = scrubAnalyticsEvent(
+      pageview({ $prev_pageview_pathname: "/admin/users/abc", $session_entry_url: `${SITE}/admin/users?q=a`, $session_entry_pathname: "/exams" }),
+    );
+    expect(result?.properties).not.toHaveProperty("$prev_pageview_pathname");
+    expect(result?.properties).not.toHaveProperty("$session_entry_url");
+    expect(result?.properties?.$session_entry_pathname).toBe("/exams");
+  });
+
   it("returns null for a null event", () => {
     expect(scrubAnalyticsEvent(null)).toBeNull();
   });

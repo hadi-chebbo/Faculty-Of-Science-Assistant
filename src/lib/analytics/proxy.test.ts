@@ -26,6 +26,12 @@ describe("trailing-slash redirect (skipTrailingSlashRedirect is on, so this keep
     }
   });
 
+  it("never redirects to another site: an address with an empty segment does not match", () => {
+    for (const path of ["//evil.com/", "///evil.com/", "//evil.com/a/", "/a//b/", "/\\evil.com/"]) {
+      expect(matches(path), path).toBe(false);
+    }
+  });
+
   it("does nothing for addresses without a trailing slash", () => {
     for (const path of ["/", "/exams", "/ingest/e"]) expect(matches(path), path).toBe(false);
   });
