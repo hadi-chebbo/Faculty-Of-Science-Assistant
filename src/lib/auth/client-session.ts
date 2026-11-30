@@ -3,12 +3,14 @@
 
 export type Account = { name: string | null; role: "student" | "admin" };
 
-type Me = { user: Account | null; renewable: boolean };
+// `failed`: the request itself failed (not a signed-out answer), so nobody can tell who is signed in.
+// Callers that only show or hide something treat it as signed out.
+export type Me = { user: Account | null; renewable: boolean; failed?: true };
 
 // One fresh request to /api/v1/auth/me, never shared.
 async function fetchMe(): Promise<Me> {
   const response = await fetch("/api/v1/auth/me", { cache: "no-store" });
-  if (!response.ok) return { user: null, renewable: false };
+  if (!response.ok) return { user: null, renewable: false, failed: true };
   return (await response.json()) as Me;
 }
 
@@ -16,15 +18,23 @@ async function fetchMe(): Promise<Me> {
 // request; once it has answered, the next call asks again. `renew` never uses this: it needs an
 // answer sent after the lock was taken (see there).
 let askingMe: Promise<Me> | null = null;
+// The newest answer of `askMe`, kept until the next sign-in or sign-out, so analytics can read what the
+// header account control found without a second request.
+let lastMe: Me | null = null;
 
 export function askMe(): Promise<Me> {
   if (!askingMe) {
-    askingMe = fetchMe().finally(() => {
-      askingMe = null;
-    });
+    askingMe = fetchMe()
+      .then((me) => (lastMe = me))
+      .finally(() => {
+        askingMe = null;
+      });
   }
   return askingMe;
 }
+
+export const peekMe = (): Me | null => lastMe;
+export const forgetMe = (): void => void (lastMe = null);
 
 // Renews the session, one caller at a time across every tab of this browser. A refresh token works
 // once and a second use signs the whole session out, so tabs that load together must not all

@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
+import { ingestRewrites, trailingSlashRedirects } from "./src/lib/analytics/proxy";
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -21,6 +22,16 @@ const nextConfig: NextConfig = {
       { source: "/todo", headers: noStore },
       { source: "/progress", headers: noStore },
     ];
+  },
+  // Product analytics (PostHog, EU cloud) goes through our own domain (see docs/backend-architecture.md,
+  // "Analytics"). PostHog needs Next.js not to redirect its trailing-slash API paths; that switch is
+  // global, so the redirect below keeps site addresses redirecting as before.
+  async rewrites() {
+    return ingestRewrites;
+  },
+  skipTrailingSlashRedirect: true,
+  async redirects() {
+    return trailingSlashRedirects;
   },
   turbopack: {
     rules: {

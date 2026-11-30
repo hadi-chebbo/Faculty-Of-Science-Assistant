@@ -30,3 +30,19 @@ if (dsn && typeof window !== "undefined") {
   if ("requestIdleCallback" in window) window.requestIdleCallback(() => void load(), { timeout: 4000 });
   else setTimeout(() => void load(), 2000);
 }
+
+// Product analytics (PostHog), like error tracking above: only when a key is set (Vercel
+// Production), the SDK is never in the first-load bundle, and nothing here may throw. Without a key
+// this branch is removed at build time together with its dynamic import, so nothing is shipped.
+// With one, a small chunk records page views from page load and, once the page is idle, loads the
+// client that learns who is looking, then starts the SDK (src/lib/analytics/start.ts, load.ts).
+const posthogKey = process.env.NEXT_PUBLIC_POSTHOG_KEY;
+
+if (posthogKey && typeof window !== "undefined") {
+  import("@/lib/analytics/start").then(
+    ({ startAnalyticsWhenIdle }) => startAnalyticsWhenIdle(posthogKey),
+    () => {
+      // Blocked chunk or offline: give up quietly.
+    },
+  );
+}
