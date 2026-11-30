@@ -57,11 +57,11 @@ export function ResendLink({ email, waitOnArrival }: { email: string | null; wai
             value={typed}
             onChange={(event) => setTyped(event.target.value)}
             disabled={pending}
-            className="h-11"
+            className="h-12 rounded-xl"
           />
         </div>
       )}
-      <Button type="submit" variant="outline" disabled={pending || seconds > 0 || !hydrated} className="h-11 w-full text-base">
+      <Button type="submit" variant="outline" disabled={pending || seconds > 0 || !hydrated} className="h-12 w-full rounded-xl text-base">
         {pending && <Loader2 className="animate-spin" aria-hidden />}
         {seconds > 0 ? `Send a new link (${seconds} s)` : "Send a new link"}
       </Button>

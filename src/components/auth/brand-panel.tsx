@@ -1,8 +1,12 @@
-import { Check } from "lucide-react";
+import { BookOpen, Check, FileText, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { BrandMark, Wordmark } from "@/components/brand/brand-mark";
 
-const PANEL_POINTS = ["Course material by chapter", "Previous exams", "A reader for every file"];
+const PANEL_POINTS: { text: string; icon: LucideIcon }[] = [
+  { text: "Course material by chapter", icon: BookOpen },
+  { text: "Previous exams", icon: FileText },
+  { text: "A reader for every file", icon: Check },
+];
 
 // The content of the AuthShell panel, shared by every account screen so they look like one family.
 export function BrandPanel() {
@@ -18,11 +22,14 @@ export function BrandPanel() {
       <p className="mt-6 text-balance text-2xl font-bold leading-tight">
         Every course, chapter and past exam in one place.
       </p>
-      <ul className="mt-8 space-y-3 text-[0.9375rem]">
-        {PANEL_POINTS.map((point) => (
-          <li key={point} className="flex items-center gap-2.5">
-            <Check className="size-4 shrink-0" aria-hidden />
-            {point}
+      <div aria-hidden className="mt-4 h-1 w-10 rounded-full bg-highlight" />
+      <ul className="mt-8 space-y-4 text-[0.9375rem]">
+        {PANEL_POINTS.map(({ text, icon: Icon }) => (
+          <li key={text} className="flex items-center gap-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-panel-foreground/12">
+              <Icon className="size-4" aria-hidden />
+            </span>
+            {text}
           </li>
         ))}
       </ul>

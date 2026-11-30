@@ -16,15 +16,15 @@ export default function SignUpPage() {
       <AuthShell panel={<BrandPanel />}>
         <PageTitle description="Free. Confirm your email to start.">Create your account</PageTitle>
         <SignUpForm />
-        <p className="mt-6 text-sm">
-          Already have an account?{" "}
+        <div className="mt-6 flex items-center justify-between gap-3 rounded-2xl border px-4 text-sm">
+          <p>Already have an account?</p>
           <Link
             href="/sign-in"
             className="inline-flex min-h-11 items-center rounded-md font-medium text-link outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             Sign in
           </Link>
-        </p>
+        </div>
         <BackToCourses className="mt-2" />
       </AuthShell>
       <Suspense fallback={null}>

@@ -23,12 +23,12 @@ export default function SignInPage({ searchParams }: { searchParams: Promise<{ n
           <SignInReasonLine />
         </Suspense>
         <SignInForm />
-        <p className="mt-6 text-sm">
-          New here?{" "}
+        <div className="mt-6 flex items-center justify-between gap-3 rounded-2xl border px-4 text-sm">
+          <p>New here?</p>
           <Link href="/sign-up" className={linkClass}>
             Create an account
           </Link>
-        </p>
+        </div>
         <BackToCourses className="mt-2" />
       </AuthShell>
       {/* Reads the cookie, so it streams in; the form itself is part of the static shell. */}
