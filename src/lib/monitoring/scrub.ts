@@ -4,7 +4,7 @@ import type { Breadcrumb, ErrorEvent } from "@sentry/nextjs";
 // They remove who hit an error (user, cookies, credentials, IP) and secrets that appear in URLs.
 // Type-only import: this file adds nothing to a bundle.
 
-const SECRET_PARAMS = ["token", "ticket"];
+export const SECRET_PARAMS = ["token", "ticket"];
 const DROPPED_HEADERS = new Set([
   "cookie",
   "set-cookie",
@@ -17,22 +17,35 @@ const DROPPED_HEADERS = new Set([
   "true-client-ip",
 ]);
 
-// Removes the secret query parameters from a URL or a bare query string, keeping everything else
-// (also when the URL is relative or cannot be parsed).
-export function scrubUrl(url: string): string {
+// Removes the named query parameters from a URL or a bare query string, keeping everything else
+// (also when the URL is relative or cannot be parsed). With `inHash`, a query written inside the
+// hash ("#/x?token=a") is cleaned too; the Sentry scrubber leaves hashes alone. Shared with the
+// analytics scrubber.
+export function scrubUrlParams(url: string, names: readonly string[], inHash = false): string {
   const hashAt = url.indexOf("#");
-  const hash = hashAt === -1 ? "" : url.slice(hashAt);
+  const hash = hashAt === -1 ? "" : inHash ? scrubHash(url.slice(hashAt), names) : url.slice(hashAt);
   const withoutHash = hashAt === -1 ? url : url.slice(0, hashAt);
   const queryAt = withoutHash.indexOf("?");
-  if (queryAt === -1) return url;
-  const query = scrubQueryString(withoutHash.slice(queryAt + 1));
+  if (queryAt === -1) return withoutHash + hash;
+  const query = scrubQueryString(withoutHash.slice(queryAt + 1), names);
   return withoutHash.slice(0, queryAt) + (query ? `?${query}` : "") + hash;
 }
 
-function scrubQueryString(query: string): string {
+function scrubHash(hash: string, names: readonly string[]): string {
+  const queryAt = hash.indexOf("?");
+  if (queryAt === -1) return hash;
+  const query = scrubQueryString(hash.slice(queryAt + 1), names);
+  return hash.slice(0, queryAt) + (query ? `?${query}` : "");
+}
+
+export function scrubUrl(url: string): string {
+  return scrubUrlParams(url, SECRET_PARAMS);
+}
+
+export function scrubQueryString(query: string, names: readonly string[] = SECRET_PARAMS): string {
   const params = new URLSearchParams(query);
   let changed = false;
-  for (const name of SECRET_PARAMS) {
+  for (const name of names) {
     if (params.has(name)) {
       params.delete(name);
       changed = true;

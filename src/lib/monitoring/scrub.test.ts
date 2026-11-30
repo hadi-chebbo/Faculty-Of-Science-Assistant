@@ -1,6 +1,6 @@
 import type { Breadcrumb, ErrorEvent } from "@sentry/nextjs";
 import { describe, expect, it } from "vitest";
-import { scrubBreadcrumb, scrubEvent, scrubUrl } from "./scrub";
+import { scrubBreadcrumb, scrubEvent, scrubUrl, scrubUrlParams } from "./scrub";
 
 const event = (extra: Partial<ErrorEvent>): ErrorEvent => ({ type: undefined, ...extra }) as ErrorEvent;
 
@@ -14,6 +14,19 @@ describe("scrubUrl", () => {
   it("leaves a url without a query, or without secrets, untouched", () => {
     expect(scrubUrl("/courses/DEMO301")).toBe("/courses/DEMO301");
     expect(scrubUrl("/search?q=a%20b&type=exam")).toBe("/search?q=a%20b&type=exam");
+  });
+});
+
+describe("scrubUrlParams (shared with analytics)", () => {
+  it("removes the named parameters only", () => {
+    expect(scrubUrlParams("/search?q=a&page=2&token=t", ["q"])).toBe("/search?page=2&token=t");
+  });
+  it("cleans a query inside the hash only when asked", () => {
+    expect(scrubUrlParams("/x#/y?token=1&z=2", ["token"])).toBe("/x#/y?token=1&z=2");
+    expect(scrubUrlParams("/x#/y?token=1&z=2", ["token"], true)).toBe("/x#/y?z=2");
+  });
+  it("leaves hashes alone in the Sentry scrubber", () => {
+    expect(scrubUrl("/a?token=1#b?token=2")).toBe("/a#b?token=2");
   });
 });
 

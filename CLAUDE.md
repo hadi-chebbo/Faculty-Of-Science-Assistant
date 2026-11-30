@@ -188,6 +188,7 @@ mock exam generation, personalization.
   (`/api/cron/email-jobs`, `CRON_SECRET`); Resend in production (sending from a verified subdomain such as `mail.unimate-fs.online`), a log driver off Vercel; payloads never
   hold secrets. See `docs/backend-architecture.md`.
 - Error tracking: Sentry (`@sentry/nextjs`), errors only, nothing personal attached, browser SDK loaded lazily; enabled only when a DSN is set (production on Vercel), a no-op everywhere else.
+- Product analytics: PostHog (`posthog-js`, EU cloud, spec #224), page views so far; on only when `NEXT_PUBLIC_POSTHOG_KEY` is set (Vercel Production, only once `/privacy` is live), a no-op everywhere else. The SDK is dynamically imported after the page is idle, never in the first-load bundle, and sent through our own `/ingest` rewrite (`skipTrailingSlashRedirect` on, with an explicit redirect for site addresses). Visitors are cookieless; an admin is never counted (queue dropped, SDK not loaded, nothing under `/admin`), and while the session is unknown events are held, never sent. The pure `before_send` scrubber removes `token`, `ticket` and `q` (search words) from every URL; `opt_out_capturing` is not used because it stores a flag on the device. Optional `POSTHOG_DASHBOARD_URL` shows "Analytics ↗" in the admin bar. See `docs/backend-architecture.md`, "Analytics".
 
 ## Design (confirmed)
 

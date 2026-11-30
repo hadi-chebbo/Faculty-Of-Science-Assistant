@@ -38,6 +38,7 @@
     "pdfjs-dist": "6.4.299",
     "pg": "^8.23.1",
     "pg-hstore": "^2.3.4",
+    "posthog-js": "^1.456.2",
     "radix-ui": "^1.7.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
