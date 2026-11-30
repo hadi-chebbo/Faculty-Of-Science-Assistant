@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { AuthSwitchRow } from "@/components/auth/auth-switch-row";
 import { BackToCourses } from "@/components/auth/back-to-courses";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { BrandPanel } from "@/components/auth/brand-panel";
@@ -23,12 +24,11 @@ export default function SignInPage({ searchParams }: { searchParams: Promise<{ n
           <SignInReasonLine />
         </Suspense>
         <SignInForm />
-        <div className="mt-6 flex items-center justify-between gap-3 rounded-2xl border px-4 text-sm">
-          <p>New here?</p>
+        <AuthSwitchRow question="New here?" className="mt-6">
           <Link href="/sign-up" className={linkClass}>
             Create an account
           </Link>
-        </div>
+        </AuthSwitchRow>
         <BackToCourses className="mt-2" />
       </AuthShell>
       {/* Reads the cookie, so it streams in; the form itself is part of the static shell. */}

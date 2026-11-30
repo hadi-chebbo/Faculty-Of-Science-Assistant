@@ -1,11 +1,12 @@
-import { BookOpen, Check, FileText, type LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { BrandMark, Wordmark } from "@/components/brand/brand-mark";
+import { TYPE_ICONS } from "@/lib/design-language";
 
 const PANEL_POINTS: { text: string; icon: LucideIcon }[] = [
-  { text: "Course material by chapter", icon: BookOpen },
-  { text: "Previous exams", icon: FileText },
-  { text: "A reader for every file", icon: Check },
+  { text: "Course material by chapter", icon: TYPE_ICONS.lecture },
+  { text: "Previous exams", icon: TYPE_ICONS.exam },
+  { text: "A reader for every file", icon: TYPE_ICONS.notes },
 ];
 
 // The content of the AuthShell panel, shared by every account screen so they look like one family.
