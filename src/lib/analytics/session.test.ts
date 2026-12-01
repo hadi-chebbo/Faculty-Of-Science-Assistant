@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import type { Account, Me } from "@/lib/auth/client-session";
 import { findVerdict, type SessionDeps } from "./session";
 
-const admin: Account = { name: "Admin", role: "admin" };
-const student: Account = { name: "Demo", role: "student" };
+const admin: Account = { id: "admin-id", name: "Admin", role: "admin" };
+const student: Account = { id: "student-id", name: "Demo", role: "student" };
 
 function deps(options: { peek?: Me | null; asks?: (Me | Error)[]; renewed?: Account | null | Error; onAdminPage?: boolean }) {
   const asks = [...(options.asks ?? [])];
@@ -24,7 +24,7 @@ function deps(options: { peek?: Me | null; asks?: (Me | Error)[]; renewed?: Acco
 describe("findVerdict", () => {
   it("reads the answer the header already found without asking", async () => {
     const d = deps({ peek: { user: student, renewable: false } });
-    expect(await findVerdict(d.value)).toBe("student");
+    expect(await findVerdict(d.value)).toEqual({ student: "student-id" });
     expect(d.ask).not.toHaveBeenCalled();
   });
 
@@ -51,7 +51,7 @@ describe("findVerdict", () => {
     expect(await findVerdict(d.value)).toBe("admin");
     expect(d.renew).toHaveBeenCalledTimes(1);
     const s = deps({ peek: { user: null, renewable: true }, renewed: student });
-    expect(await findVerdict(s.value)).toBe("student");
+    expect(await findVerdict(s.value)).toEqual({ student: "student-id" });
   });
 
   it("on an admin page it never renews (those pages renew by themselves) and holds", async () => {

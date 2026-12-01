@@ -138,6 +138,7 @@ test("GET /api/v1/auth/me without cookies is signed out, and never contains an e
   await signIn(page, STUDENT_EMAIL, STUDENT_PASSWORD);
   const signedIn = await page.request.get("/api/v1/auth/me");
   const text = await signedIn.text();
-  expect(JSON.parse(text)).toEqual({ user: { name: "Demo Student", role: "student" }, renewable: false });
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  expect(JSON.parse(text)).toEqual({ user: { id: expect.stringMatching(uuid), name: "Demo Student", role: "student" }, renewable: false });
   expect(text).not.toContain("@");
 });

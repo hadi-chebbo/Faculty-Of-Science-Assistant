@@ -1,7 +1,8 @@
 // Browser-side session helpers, shared by the header account control and the save controls.
 // Public pages are static, so the browser asks who is signed in after the page has loaded.
 
-export type Account = { name: string | null; role: "student" | "admin" };
+// The id is for analytics, which knows a student by nothing else.
+export type Account = { id: string; name: string | null; role: "student" | "admin" };
 
 // `failed`: the request itself failed (not a signed-out answer), so nobody can tell who is signed in.
 // Callers that only show or hide something treat it as signed out.
@@ -24,17 +25,26 @@ let lastMe: Me | null = null;
 
 export function askMe(): Promise<Me> {
   if (!askingMe) {
-    askingMe = fetchMe()
-      .then((me) => (lastMe = me))
+    const request: Promise<Me> = fetchMe()
+      .then((me) => {
+        if (askingMe === request) lastMe = me;
+        return me;
+      })
       .finally(() => {
-        askingMe = null;
+        if (askingMe === request) askingMe = null;
       });
+    askingMe = request;
   }
   return askingMe;
 }
 
 export const peekMe = (): Me | null => lastMe;
-export const forgetMe = (): void => void (lastMe = null);
+// After a sign-in or sign-out a request already on its way answers for the old session: nobody new
+// shares it, and its answer is not kept.
+export function forgetMe(): void {
+  lastMe = null;
+  askingMe = null;
+}
 
 // Renews the session, one caller at a time across every tab of this browser. A refresh token works
 // once and a second use signs the whole session out, so tabs that load together must not all

@@ -17,7 +17,7 @@ export type SessionDeps = {
   onAdminPage: () => boolean;
 };
 
-const roleVerdict = (account: Account): Verdict => (account.role === "admin" ? "admin" : "student");
+const roleVerdict = (account: Account): Verdict => (account.role === "admin" ? "admin" : { student: account.id });
 
 export async function findVerdict(deps: SessionDeps): Promise<Verdict> {
   try {

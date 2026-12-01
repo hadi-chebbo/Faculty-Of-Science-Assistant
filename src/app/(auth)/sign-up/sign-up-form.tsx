@@ -7,6 +7,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { track } from "@/lib/analytics/track";
 import { useHydrated } from "@/lib/use-hydrated";
 import { SIGNUP_EMAIL_KEY } from "@/lib/auth/signup-storage";
 
@@ -36,6 +37,7 @@ export function SignUpForm() {
         body: JSON.stringify({ email, password: form.get("password"), ...(name ? { name } : {}) }),
       });
       if (response.status === 202) {
+        track("sign_up_submitted");
         try {
           sessionStorage.setItem(SIGNUP_EMAIL_KEY, email);
         } catch {
