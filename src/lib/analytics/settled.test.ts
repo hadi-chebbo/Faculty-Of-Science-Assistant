@@ -37,6 +37,13 @@ describe("createSearchTracker", () => {
     expect(sent).toHaveLength(3);
   });
 
+  it("treats case, accents and spacing as the same query, as the search does", () => {
+    const { sent, search } = searches();
+    search("Été  graphs");
+    search("ete graphs");
+    expect(sent).toHaveLength(1);
+  });
+
   it("sends nothing under two characters", () => {
     const { sent, search } = searches();
     search("");

@@ -1,3 +1,5 @@
+import type { ExamSession } from "@/db/constants";
+import { foldQuery } from "@/lib/text-fold";
 import { SEARCH_MIN_LENGTH, searchLength, type SearchChip } from "@/services/search/query";
 import type { AnalyticsEvents } from "./events";
 import { unfoundWords } from "./search-words";
@@ -15,13 +17,13 @@ export interface SettledSearch {
   hasYearOrTypeWords: boolean;
 }
 
-// Each query and chip is sent once for the life of the page (chips back and forth, Back, "Show all").
+// Each query (ignoring case, accents and spacing) and chip is sent once for the life of the page (chips back and forth, Back, "Show all").
 export function createSearchTracker(send: Send<"search">) {
   const sent = new Set<string>();
   return ({ q, chip, resultCount, hasYearOrTypeWords }: SettledSearch) => {
     const words = q.trim();
     if (searchLength(words) < SEARCH_MIN_LENGTH) return;
-    const key = `${chip}:${words}`;
+    const key = `${chip}:${foldQuery(words).trim().replace(/\s+/g, " ")}`;
     if (sent.has(key)) return;
     sent.add(key);
     const query = unfoundWords(resultCount, words);
@@ -34,7 +36,7 @@ export interface ExamFilterView {
   semester?: number;
   course?: string;
   year?: number;
-  session?: AnalyticsEvents["exam_filters_applied"]["session"];
+  session?: ExamSession;
   lecturer?: string;
   page: number;
 }
