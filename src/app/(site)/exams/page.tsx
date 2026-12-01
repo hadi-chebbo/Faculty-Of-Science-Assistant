@@ -10,6 +10,7 @@ import { listExamFilterOptions } from "@/services/resources/resources";
 import { ExamFilters } from "./filters";
 import { parseExamParams, reconcileCourse, reconcileLecturer } from "./params";
 import { ExamResults } from "./results";
+import { TrackExamFilters } from "./track-filters";
 
 export const metadata: Metadata = { title: "Previous exams" };
 
@@ -73,6 +74,7 @@ async function ExamsContent({ raw }: { raw: Record<string, string | string[] | u
 
   return (
     <>
+      <TrackExamFilters params={params} />
       <ExamFilters options={options} params={params} />
       <div className="mt-6">
         <Suspense

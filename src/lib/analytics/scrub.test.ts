@@ -157,6 +157,15 @@ describe("scrubAnalyticsEvent: custom events", () => {
     expect(result?.properties).toEqual({ resourceId: "r1", type: "exam", $browser: "Chrome", $current_url: `${SITE}/resources/r1` });
   });
 
+  // The SDK puts these two in every event's properties; without them PostHog refuses the event.
+  it("keeps what the SDK needs to deliver the event", () => {
+    const result = scrubAnalyticsEvent(
+      { event: "resource_opened", properties: { resourceId: "r1", token: "phc_public", distinct_id: "$posthog_cookieless", $cookieless_mode: true } },
+      catalog,
+    );
+    expect(result?.properties).toEqual({ resourceId: "r1", token: "phc_public", distinct_id: "$posthog_cookieless", $cookieless_mode: true });
+  });
+
   it("drops an event that is not in the catalog", () => {
     expect(scrubAnalyticsEvent({ event: "made_up", properties: { $current_url: `${SITE}/` } }, catalog)).toBeNull();
   });
@@ -165,5 +174,38 @@ describe("scrubAnalyticsEvent: custom events", () => {
     const event = pageview({ $current_url: `${SITE}/a?token=1` });
     scrubAnalyticsEvent(event);
     expect(event.properties?.$current_url).toBe(`${SITE}/a?token=1`);
+  });
+});
+
+describe("scrubAnalyticsEvent: search", () => {
+  const search = (properties: Record<string, unknown>) =>
+    scrubAnalyticsEvent<ScrubbableEvent>({ event: "search", properties: { chip: "all", hasYearOrTypeWords: false, ...properties } })?.properties;
+
+  it("keeps the words of a search that found nothing, trimmed and cut to 100 characters", () => {
+    expect(search({ resultCount: 0, query: "  compiler design " })).toEqual({
+      resultCount: 0,
+      chip: "all",
+      hasYearOrTypeWords: false,
+      query: "compiler design",
+    });
+    expect(search({ resultCount: 0, query: "a".repeat(140) })?.query).toBe("a".repeat(100));
+  });
+
+  it("removes the words of a search that found something, or whose count is missing", () => {
+    expect(search({ resultCount: 3, query: "graphs" })).toEqual({ resultCount: 3, chip: "all", hasYearOrTypeWords: false });
+    expect(search({ query: "graphs" })).not.toHaveProperty("query");
+    expect(search({ resultCount: "0", query: "graphs" })).not.toHaveProperty("query");
+  });
+
+  it("removes words that are not text, and blank ones", () => {
+    expect(search({ resultCount: 0, query: { words: "graphs" } })).not.toHaveProperty("query");
+    expect(search({ resultCount: 0, query: "   " })).not.toHaveProperty("query");
+  });
+});
+
+describe("scrubAnalyticsEvent: exam filters", () => {
+  it("keeps the filters and nothing else", () => {
+    const properties = { semester: 3, course: "DEMO301", academicYear: 2024, session: "final", lecturer: "ada-example", page: 1 };
+    expect(scrubAnalyticsEvent({ event: "exam_filters_applied", properties: { ...properties, note: "x" } })?.properties).toEqual(properties);
   });
 });

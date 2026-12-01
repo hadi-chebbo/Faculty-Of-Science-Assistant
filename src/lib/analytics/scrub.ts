@@ -1,6 +1,7 @@
 import { scrubUrlParams, SECRET_PARAMS } from "@/lib/monitoring/scrub";
 import { EVENT_PROPERTIES } from "./events";
 import { isAdminPath, pathOf } from "./paths";
+import { unfoundWords } from "./search-words";
 
 // The SDK's `before_send`: a pure function applied to every event before it is sent. It drops
 // anything from /admin, removes secrets (`token`, `ticket`) and the words of a search (`q`) from
@@ -29,6 +30,16 @@ const REFERRER_KEY = /referrer$/i;
 const KEYWORD_KEY = /(ph_keyword|utm_term)$/i;
 // Never let who someone is through, whatever sets it.
 const PERSONAL_KEYS = new Set(["email", "$email", "name", "$name", "username", "$username", "user_email", "$user_email"]);
+
+// What the SDK puts in every event's properties to deliver it: the project's public key and the
+// visitor's id. An event without them is refused by PostHog.
+const SDK_KEYS = new Set(["token", "distinct_id"]);
+
+function cleanSearch(properties: Record<string, unknown>): Record<string, unknown> {
+  const { query, ...rest } = properties;
+  const words = unfoundWords(rest.resultCount, query);
+  return words !== undefined ? { ...rest, query: words } : rest;
+}
 
 function originOf(url: unknown): string | null {
   if (typeof url !== "string") return null;
@@ -97,8 +108,9 @@ export function scrubAnalyticsEvent<T extends ScrubbableEvent>(
     const allowed = catalog[event.event];
     if (!allowed) return null;
     const pick = (bag: Record<string, unknown> | undefined) =>
-      bag ? Object.fromEntries(Object.entries(bag).filter(([key]) => allowed.includes(key) || key.startsWith("$"))) : bag;
+      bag ? Object.fromEntries(Object.entries(bag).filter(([key]) => allowed.includes(key) || key.startsWith("$") || SDK_KEYS.has(key))) : bag;
     properties = pick(properties);
+    if (event.event === "search" && properties) properties = cleanSearch(properties);
   }
 
   const siteOrigin = originOf(properties?.["$current_url"]);
