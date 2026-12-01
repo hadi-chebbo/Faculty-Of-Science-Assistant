@@ -35,6 +35,7 @@ export default function PrivacyPage() {
           <p>
             Analytics knows you only by an account id, never your email or your name. The cookies that keep you signed in are not used
             for analytics.
+            When you sign in or confirm your email, what was counted earlier that day from the same browser and network may be linked to that id.
           </p>
         </Section>
         <Section title="What is never recorded">
