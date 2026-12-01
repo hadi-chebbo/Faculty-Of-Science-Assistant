@@ -13,7 +13,7 @@ export function AddToTodoIconButton({ resourceId, title }: { resourceId: string;
       variant="ghost"
       size="icon"
       aria-label={`Add ${title} to to-do`}
-      disabled={pending}
+      aria-disabled={pending || undefined}
       onClick={() => void add()}
       className="size-11 rounded-xl md:size-10"
     >

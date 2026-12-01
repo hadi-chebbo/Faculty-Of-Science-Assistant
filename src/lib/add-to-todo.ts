@@ -10,6 +10,8 @@ import { requestSignIn } from "@/lib/sign-in-dialog";
 // "Add to to-do": a new card in To do linked to a file, from the reader and the Saved page. The same
 // file may be added again; each press makes a card. Signed out, it opens the sign-in dialog over
 // the page and, after a successful sign-in, adds the card.
+// While `pending`, a button uses `aria-disabled`, not `disabled`: a disabled button loses the focus,
+// and the dialog could not give it back. A press while pending does nothing.
 export function useAddToTodo(resourceId: string): { pending: boolean; add: () => Promise<void> } {
   const router = useRouter();
   const check = useSignedInCheck();

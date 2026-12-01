@@ -10,7 +10,7 @@ import { useAddToTodo } from "@/lib/add-to-todo";
 export function AddToTodoButton({ resourceId }: { resourceId: string }) {
   const { pending, add } = useAddToTodo(resourceId);
   return (
-    <Button type="button" variant="outline" disabled={pending} onClick={() => void add()} className={DETAILS_BUTTON}>
+    <Button type="button" variant="outline" aria-disabled={pending || undefined} onClick={() => void add()} className={DETAILS_BUTTON}>
       <ListPlus aria-hidden />
       Add to to-do
     </Button>
