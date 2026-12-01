@@ -18,6 +18,7 @@ import { searchCatalog } from "@/services/search/search";
 import type { ChapterHit, CourseHit, FileHit, SearchFilters, SearchOutcome } from "@/services/search/types";
 import { ChipRow } from "./chips";
 import { searchHref, type SearchParams } from "./params";
+import { TrackSearch } from "./track-search";
 
 const FOCUS = "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
 const CHIP_LABELS: Record<SearchChip, string> = {
@@ -62,7 +63,7 @@ export async function SearchResults({ params }: { params: SearchParams }) {
     searchCatalog(params.q, { type: params.type, show: params.show, page: params.page }),
   );
   const short = outcome.state === "short";
-  const empty = [outcome.courses, outcome.chapters, outcome.files].every((g) => g === null || g.total === 0);
+  const empty = totalFound(outcome) === 0;
   return (
     <div className="space-y-5">
       {/* The one live region of the page. It is always here, so a screen reader hears the summary
@@ -70,6 +71,10 @@ export async function SearchResults({ params }: { params: SearchParams }) {
       <p className="sr-only" aria-live="polite" role="status">
         {short ? "" : summaryText(outcome)}
       </p>
+      {/* "Show all" (and its pages) is one section of a search already counted. */}
+      {!short && outcome.show === null && (
+        <TrackSearch q={params.q} chip={outcome.chip} resultCount={totalFound(outcome)} hasYearOrTypeWords={hasFilters(outcome.filters)} />
+      )}
       {short ? (
         <SearchHints />
       ) : (
@@ -121,9 +126,11 @@ function filterParts(filters: SearchFilters) {
 const resultCount = (total: number) => `${total} ${total === 1 ? "result" : "results"}`;
 const hasFilters = (filters: SearchFilters) => filters.types.length > 0 || filters.sessions.length > 0 || filters.year !== null;
 
+const totalFound = (outcome: SearchOutcome) => (outcome.courses?.total ?? 0) + (outcome.chapters?.total ?? 0) + (outcome.files?.total ?? 0);
+
 // What the live region says: the line below as plain text, or "No results for …", or the count.
 function summaryText(outcome: SearchOutcome): string {
-  const total = (outcome.courses?.total ?? 0) + (outcome.chapters?.total ?? 0) + (outcome.files?.total ?? 0);
+  const total = totalFound(outcome);
   if (total === 0) return `No results for “${outcome.query}”`;
   if (hasFilters(outcome.filters)) {
     const { session, noun, year } = filterParts(outcome.filters);
