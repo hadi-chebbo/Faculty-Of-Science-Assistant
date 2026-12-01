@@ -203,6 +203,25 @@ describe("scrubAnalyticsEvent: search", () => {
   });
 });
 
+describe("scrubAnalyticsEvent: sign-up funnel", () => {
+  it("sends nothing but the event, and no confirmation token from the address", () => {
+    const properties = { email: "a@b.c", token: "phc_public", $current_url: `${SITE}/confirm-email?token=secret`, $pathname: "/confirm-email" };
+    for (const event of ["sign_up_submitted", "email_confirmed"]) {
+      expect(scrubAnalyticsEvent({ event, properties })?.properties).toEqual({
+        token: "phc_public",
+        $current_url: `${SITE}/confirm-email`,
+        $pathname: "/confirm-email",
+      });
+    }
+  });
+
+  it("lets no email or name of a student through with the identify event", () => {
+    const result = scrubAnalyticsEvent({ event: "$identify", properties: { distinct_id: "id-1" }, $set: { email: "a@b.c", name: "Ada" } });
+    expect(JSON.stringify(result)).not.toMatch(/a@b\.c|Ada/);
+    expect(result?.properties?.distinct_id).toBe("id-1");
+  });
+});
+
 describe("scrubAnalyticsEvent: exam filters", () => {
   it("keeps the filters and nothing else", () => {
     const properties = { semester: 3, course: "DEMO301", academicYear: 2024, session: "final", lecturer: "ada-example", page: 1 };

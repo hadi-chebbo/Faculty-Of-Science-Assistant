@@ -30,6 +30,7 @@ test("the Privacy page says what is collected and what is not, and is indexable"
     "Your type of device and your browser",
     "without cookies or stored ids",
     "never your email or your name",
+    "may be linked to that id",
     "Nothing is recorded on the admin pages.",
     "no session recording",
     "PostHog",

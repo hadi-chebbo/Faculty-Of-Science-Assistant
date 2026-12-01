@@ -54,5 +54,7 @@ export function startAnalytics(key: string, onSdkStarted?: () => void): void {
         callback,
       ),
     onSdkStarted,
+    signedInHint: () => hasSignedInHint(document.cookie),
+    forgetSession: forgetMe,
   }).start();
 }

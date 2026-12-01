@@ -2,7 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 import { createAnalytics, type AnalyticsSdk, type GateEvent, type SdkLoader, type Verdict } from "./client";
 import { createEventQueue, type QueuedEvent } from "./queue";
 
-type Sent = { name: string; properties: Record<string, unknown>; timestamp?: Date };
+// `as` is who the event is sent as: "anonymous" (the cookieless visitor) or the identified id.
+type Sent = { name: string; properties: Record<string, unknown>; timestamp?: Date; as: string };
+
+const student: Verdict = { student: "student-1" };
+const otherStudent: Verdict = { student: "student-2" };
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -27,14 +31,26 @@ const custom = (n: number): QueuedEvent => ({ name: "something", properties: { n
 
 // A fake SDK that behaves like the real one where it matters: every capture goes through
 // `before_send` (here `allow`) and only what passes is "sent".
-function setup(options: { ask?: () => Promise<Verdict>; loadSdk?: () => Promise<SdkLoader> } = {}) {
+function setup(options: { ask?: () => Promise<Verdict>; loadSdk?: () => Promise<SdkLoader>; hint?: () => boolean } = {}) {
   const queue = createEventQueue();
   const sent: Sent[] = [];
   const state = { loads: 0, starts: 0, started: 0, sessionChange: null as null | (() => void) };
+  let forgotten = 0;
+  const identity = { id: "anonymous", identifyCalls: [] as unknown[][], resets: 0 };
   let allow: (event: GateEvent) => boolean = () => false;
   const sdk: AnalyticsSdk = {
     capture(name, properties, opts) {
-      if (allow({ event: name, properties })) sent.push({ name, properties: properties ?? {}, timestamp: opts?.timestamp });
+      if (allow({ event: name, properties })) sent.push({ name, properties: properties ?? {}, timestamp: opts?.timestamp, as: identity.id });
+    },
+    // Like the real one: takes the id at once, and sends `$identify` through the gate.
+    identify(...args: [string]) {
+      identity.identifyCalls.push(args);
+      identity.id = args[0];
+      if (allow({ event: "$identify", properties: {} })) sent.push({ name: "$identify", properties: {}, as: identity.id });
+    },
+    reset() {
+      identity.resets++;
+      identity.id = "anonymous";
     },
   };
   const loadSdk =
@@ -58,11 +74,15 @@ function setup(options: { ask?: () => Promise<Verdict>; loadSdk?: () => Promise<
       return () => (state.sessionChange = null);
     },
     onSdkStarted: () => state.started++,
+    signedInHint: options.hint,
+    forgetSession: () => forgotten++,
   });
   return {
     queue,
     sent,
     state,
+    identity,
+    forgotten: () => forgotten,
     analytics,
     // What the SDK does by itself: its first page view at start-up, and page views for navigations.
     sdkFirstPageview: (url: string) => sdk.capture("$pageview", { $current_url: url, $referrer: "$direct" }),
@@ -95,7 +115,7 @@ describe("analytics client: waiting", () => {
     const t = setup({ ask: () => answer.promise });
     t.analytics.start();
     for (let n = 1; n <= 25; n++) t.queue.push(custom(n));
-    answer.resolve("student");
+    answer.resolve(student);
     await flushPromises();
     expect(t.sent).toHaveLength(20);
     expect(t.sent[0].properties.n).toBe(6);
@@ -263,9 +283,12 @@ describe("analytics client: session changes", () => {
     t.queue.push(custom(1));
     t.sdkNavigation("https://x.test/after-sign-in");
     expect(t.sent).toEqual([]);
-    answer.resolve("student");
+    answer.resolve(student);
     await flushPromises();
-    expect(t.sent.map((e) => e.name)).toEqual(["something", "$pageview"]);
+    expect(t.sent.map((e) => [e.name, e.as])).toEqual([
+      ["something", "student-1"],
+      ["$pageview", "student-1"],
+    ]);
     expect(t.sent[1].properties.$current_url).toBe("https://x.test/after-sign-in");
   });
 
@@ -294,6 +317,162 @@ describe("analytics client: session changes", () => {
     first.resolve("visitor");
     await flushPromises();
     expect(t.state.loads).toBe(0);
+  });
+});
+
+describe("analytics client: who a student is", () => {
+  it("identifies a signed-in student by the id alone, before anything is sent", async () => {
+    const t = setup({ ask: async () => student });
+    t.analytics.start();
+    t.queue.push(view(1));
+    await flushPromises();
+    t.queue.push(custom(2));
+    expect(t.identity.identifyCalls).toEqual([["student-1"]]);
+    expect(t.sent.map((e) => [e.name, e.as])).toEqual([
+      ["$pageview", "student-1"],
+      ["something", "student-1"],
+    ]);
+  });
+
+  it("never identifies a visitor or an admin", async () => {
+    for (const verdict of ["visitor", "admin", "unknown"] as const) {
+      const t = setup({ ask: async () => verdict });
+      t.analytics.start();
+      t.queue.push(custom(1));
+      await flushPromises();
+      expect(t.identity.identifyCalls).toEqual([]);
+    }
+  });
+
+  // Each `$identify` PostHog receives starts a new cookieless session, so it is sent only to link.
+  it("sends the linking $identify once, when visits of this page were counted before signing in", async () => {
+    let next: Verdict = "visitor";
+    const t = setup({ ask: async () => next });
+    t.analytics.start();
+    t.queue.push(view(1));
+    await flushPromises();
+    next = student;
+    t.changeSession();
+    await flushPromises();
+    t.changeSession();
+    await flushPromises();
+    t.queue.push(custom(2));
+    expect(t.sent.map((e) => [e.name, e.as])).toEqual([
+      ["$pageview", "anonymous"],
+      ["$identify", "student-1"],
+      ["something", "student-1"],
+    ]);
+    expect(t.identity.identifyCalls).toHaveLength(1);
+  });
+
+  it("sends the linking $identify when an email was confirmed on this page, which also signed the student in", async () => {
+    const t = setup({ ask: async () => student });
+    t.analytics.start();
+    t.queue.push({ ...custom(1), name: "email_confirmed", properties: {} });
+    await flushPromises();
+    expect(t.sent.map((e) => e.name)).toEqual(["$identify", "email_confirmed"]);
+  });
+
+  it("forgets the student on sign-out: what follows is a new visitor", async () => {
+    const answer = deferred<Verdict>();
+    const t = setup({ ask: vi.fn().mockResolvedValueOnce(student).mockReturnValueOnce(answer.promise) });
+    t.analytics.start();
+    await flushPromises();
+    t.queue.push(custom(1));
+    t.changeSession();
+    t.queue.push(custom(2));
+    t.sdkNavigation("https://x.test/after-sign-out");
+    answer.resolve("visitor");
+    await flushPromises();
+    expect(t.identity.resets).toBe(1);
+    expect(t.sent.map((e) => e.as)).toEqual(["student-1", "anonymous", "anonymous"]);
+  });
+
+  // A refresh that failed, or a sign-out in another tab: no event, only the hint cookie is gone.
+  it("notices that the session ended without a sign-out, before the next event is sent", async () => {
+    let hint = true;
+    const t = setup({ hint: () => hint, ask: vi.fn().mockResolvedValueOnce(student).mockResolvedValueOnce("visitor") });
+    t.analytics.start();
+    await flushPromises();
+    t.queue.push(custom(1));
+    hint = false;
+    t.queue.push(custom(2));
+    t.sdkNavigation("https://x.test/p3");
+    expect(t.sent).toHaveLength(1);
+    await flushPromises();
+    expect(t.forgotten()).toBe(1);
+    expect(t.sent.map((e) => [e.name, e.as])).toEqual([
+      ["something", "student-1"],
+      ["something", "anonymous"],
+      ["$pageview", "anonymous"],
+    ]);
+  });
+
+  it("does not ask again and again when the hint was never there", async () => {
+    const ask = vi.fn(async () => student);
+    const t = setup({ hint: () => false, ask });
+    t.analytics.start();
+    await flushPromises();
+    t.queue.push(custom(1));
+    t.queue.push(custom(2));
+    await flushPromises();
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(t.sent.map((e) => e.as)).toEqual(["student-1", "student-1"]);
+  });
+
+  it("identifies the other student after a switch, never merging the two", async () => {
+    let next: Verdict = student;
+    const t = setup({ ask: async () => next });
+    t.analytics.start();
+    await flushPromises();
+    t.queue.push(custom(1));
+    next = otherStudent;
+    t.changeSession();
+    await flushPromises();
+    t.queue.push(custom(2));
+    expect(t.identity.resets).toBe(1);
+    expect(t.identity.identifyCalls).toEqual([["student-1"], ["student-2"]]);
+    expect(t.sent.map((e) => [e.name, e.as])).toEqual([
+      ["something", "student-1"],
+      ["something", "student-2"],
+    ]);
+  });
+
+  it("forgets the student when an admin signs in, so the next visitor is not counted as them", async () => {
+    let next: Verdict = student;
+    const t = setup({ ask: async () => next });
+    t.analytics.start();
+    await flushPromises();
+    next = "admin";
+    t.changeSession();
+    await flushPromises();
+    t.queue.push(custom(1));
+    next = "visitor";
+    t.changeSession();
+    await flushPromises();
+    t.queue.push(custom(2));
+    expect(t.sent.map((e) => [e.properties.n, e.as])).toEqual([[2, "anonymous"]]);
+  });
+
+  it("sends nothing more when the identity cannot be set", async () => {
+    const captured: string[] = [];
+    const t = setup({
+      loadSdk: async () => ({
+        start: () => ({
+          capture: (name: string) => captured.push(name),
+          identify() {
+            throw new Error("boom");
+          },
+          reset() {},
+        }),
+      }),
+      ask: async () => student,
+    });
+    t.analytics.start();
+    t.queue.push(custom(1));
+    await flushPromises();
+    expect(() => t.queue.push(custom(2))).not.toThrow();
+    expect(captured).toEqual([]);
   });
 });
 
@@ -328,6 +507,8 @@ describe("analytics client: failures", () => {
           capture() {
             throw new Error("boom");
           },
+          identify() {},
+          reset() {},
         }),
       }),
     });

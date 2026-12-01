@@ -21,6 +21,10 @@ export type AnalyticsEvents = {
     lecturer?: string;
     page: number;
   };
+  // The sign-up form was accepted.
+  sign_up_submitted: Record<string, never>;
+  // A confirmation link worked.
+  email_confirmed: Record<string, never>;
 };
 
 export type AnalyticsEventName = keyof AnalyticsEvents;
@@ -31,4 +35,6 @@ export const EVENT_PROPERTIES: Record<AnalyticsEventName, readonly string[]> = {
   $pageview: [],
   search: ["resultCount", "chip", "hasYearOrTypeWords", "query"],
   exam_filters_applied: ["semester", "course", "academicYear", "session", "lecturer", "page"],
+  sign_up_submitted: [],
+  email_confirmed: [],
 };

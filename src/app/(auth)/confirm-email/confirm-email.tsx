@@ -7,6 +7,7 @@ import { ResendLink } from "@/components/auth/resend-link";
 import { PageTitle } from "@/components/site/page-title";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { track } from "@/lib/analytics/track";
 import { announceSessionChange } from "@/lib/auth/session-events";
 import { clearSignupEmail } from "@/lib/auth/signup-storage";
 
@@ -33,6 +34,8 @@ export function ConfirmEmail() {
       });
       if (response.ok) {
         clearSignupEmail();
+        // Before the session change: it happened before anyone was signed in.
+        track("email_confirmed");
         const body = (await response.json().catch(() => null)) as { signedIn?: unknown } | null;
         if (body?.signedIn === true) {
           announceSessionChange();
