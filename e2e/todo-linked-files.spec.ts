@@ -115,6 +115,23 @@ test("add to to-do from the reader's details column, and again from More actions
   await expect(topCard(page).getByRole("heading", { level: 3 })).toHaveText("Sample notes");
 });
 
+test("signed out on a slow connection, closing the sign-in dialog gives the focus back to Add to to-do", async ({ page }) => {
+  const id = await resourceId("DEMO301", "Sample notes");
+  // The press comes before the browser knows whether anyone is signed in.
+  await page.route("**/api/v1/auth/me", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    await route.continue();
+  });
+  await page.goto(`/resources/${id}`);
+  const add = page.getByRole("complementary", { name: "About this file" }).getByRole("button", { name: "Add to to-do" });
+  const dialog = page.getByRole("dialog", { name: "Sign in to add this file to your to-do" });
+  await add.click();
+  await expect(dialog).toBeVisible({ timeout: 10_000 });
+  await dialog.getByRole("button", { name: "Not now" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(add).toBeFocused();
+});
+
 test("signed out, Add to to-do opens the sign-in dialog; signing in adds the card", async ({ page, isMobile }) => {
   const id = await resourceId("DEMO301", "Sample notes");
   await page.goto(`/resources/${id}`);
